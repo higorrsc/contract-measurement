@@ -111,6 +111,7 @@ python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers --tb=short"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

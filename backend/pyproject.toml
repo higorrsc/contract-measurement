@@ -115,6 +115,7 @@ pythonpath = ["."]
 addopts = "--strict-markers --tb=short"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: tests requiring PostgreSQL via Docker/testcontainers"]
 
 # ------------------------------------------------------
 # Coverage

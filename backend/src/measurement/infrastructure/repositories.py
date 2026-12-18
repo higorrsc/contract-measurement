@@ -133,25 +133,25 @@ class SqlAlchemyMeasurementBulletinRepository:
 
     async def add(self, bulletin: MeasurementBulletin) -> None:
         """Persist a new bulletin and its allocations."""
-        self._session.add(
-            MeasurementBulletinModel(
-                id=bulletin.id,
-                contract_id=bulletin.contract_id,
-                bulletin_number=bulletin.bulletin_number,
-                period_start=bulletin.period_start,
-                period_end=bulletin.period_end,
-                total_amount=bulletin.total_amount.amount,
-                status=bulletin.status.value,
-                created_by=bulletin.created_by,
-                submitted_by=bulletin.submitted_by,
-                approved_by=bulletin.approved_by,
-                rejection_reason=bulletin.rejection_reason,
-                submitted_at=bulletin.submitted_at,
-                approved_at=bulletin.approved_at,
-                completed_at=bulletin.completed_at,
-                cancelled_at=bulletin.cancelled_at,
-            )
+        bulletin_model = MeasurementBulletinModel(
+            id=bulletin.id,
+            contract_id=bulletin.contract_id,
+            bulletin_number=bulletin.bulletin_number,
+            period_start=bulletin.period_start,
+            period_end=bulletin.period_end,
+            total_amount=bulletin.total_amount.amount,
+            status=bulletin.status.value,
+            created_by=bulletin.created_by,
+            submitted_by=bulletin.submitted_by,
+            approved_by=bulletin.approved_by,
+            rejection_reason=bulletin.rejection_reason,
+            submitted_at=bulletin.submitted_at,
+            approved_at=bulletin.approved_at,
+            completed_at=bulletin.completed_at,
+            cancelled_at=bulletin.cancelled_at,
         )
+        self._session.add(bulletin_model)
+        await self._session.flush()
         for alloc in bulletin.allocations:
             self._session.add(
                 BulletinAllocationModel(

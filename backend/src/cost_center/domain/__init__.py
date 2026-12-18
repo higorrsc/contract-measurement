@@ -1,0 +1,1 @@
+"""Cost Center domain layer."""

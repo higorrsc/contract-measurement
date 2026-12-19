@@ -26,7 +26,7 @@
   "python.analysis.importFormat": "absolute",
   "python.analysis.inlayHints.callArgumentNames": "all",
   "python.analysis.typeCheckingMode": "off",
-  "python.defaultInterpreterPath": ".venv/bin/python",
+  "python.defaultInterpreterPath": "backend/.venv/bin/python",
   "python.terminal.activateEnvironment": false,
   "python.testing.pytestArgs": [
     "--import-mode=importlib",
@@ -143,5 +143,6 @@
     "**/.pytest_cache": true,
     "**/.ruff_cache": true,
     "**/.venv": true
-  }
+  },
+  "python-envs.defaultEnvManager": "ms-python.python:system"
 }

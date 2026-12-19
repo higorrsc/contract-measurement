@@ -1,0 +1,1 @@
+"""Contract infrastructure layer."""

@@ -1,0 +1,148 @@
+[project]
+name = "contract-measurement"
+version = "0.1.0"
+description = "Add your description here"
+readme = "../README.md"
+authors = [
+  { name = "Higor Rodrigues dos Santos Cruz", email = "higorrsc@gmail.com" },
+]
+requires-python = ">=3.15.3"
+dependencies = [
+  "alembic",
+  "asyncpg",
+  "fastapi",
+  "opentelemetry-api",
+  "opentelemetry-sdk",
+  "pwdlib[argon2]",
+  "pydantic-settings",
+  "pyjwt",
+  "sqlalchemy[asyncio]",
+  "uvicorn",
+]
+
+[dependency-groups]
+dev = [
+  "httpx",
+  "ipykernel>=7.4.0",
+  "pyrefly>=1.5.3",
+  "pyright>=1.1.414",
+  "pytest>=9.2.0",
+  "pytest-asyncio",
+  "ruff>=0.17.8",
+  "testcontainers",
+]
+
+
+# ------------------------------------------------------
+# PyRefly
+# ------------------------------------------------------
+
+[tool.pyrefly]
+python-version = "3.15"
+project-includes = ["src", "tests"]
+search-path = ["."]
+check-unannotated-defs = true
+infer-return-types = "never"
+
+[tool.pyrefly.errors]
+implicit-any-parameter = "error"
+no-any-return = "error"
+implicit-any = "error"
+unannotated-return = "error"
+incompatible-comparison = "error"
+unnecessary-comparison = "error"
+
+# ------------------------------------------------------
+# Ruff
+# ------------------------------------------------------
+
+[tool.ruff]
+line-length = 88
+target-version = "py315"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.ruff.lint]
+# E: pycodestyle errors
+# F: Pyflakes
+# I: import sort
+# W: warnings
+# B: bugbear
+# UP: pyupgrade
+# N: naming
+# SIM: simplify
+# ASYNC: async-specific checks
+# RUF: Ruff-specific rules
+# D101, D102, D103: docstrings for public classes, methods, functions
+select = [
+  "E",
+  "F",
+  "I",
+  "W",
+  "B",
+  "UP",
+  "N",
+  "SIM",
+  "ASYNC",
+  "RUF",
+  "D101",
+  "D102",
+  "D103",
+]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*" = ["RUF012", "D101"]
+"tests/**" = ["D101", "D102", "D103"]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 88
+
+# ------------------------------------------------------
+# Pytest
+# ------------------------------------------------------
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers --tb=short"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: tests requiring PostgreSQL via Docker/testcontainers"]
+
+# ------------------------------------------------------
+# Coverage
+# ------------------------------------------------------
+
+[tool.coverage.run]
+omit = ["*/__init__.py", "tests/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "def __repr__",
+  "if self.debug:",
+  "raise NotImplementedError",
+  "if TYPE_CHECKING:",
+  "class .*\\bProtocol\\):",
+  "@(abc\\.)?abstractmethod",
+]
+
+# ------------------------------------------------------
+# PyRight
+# ------------------------------------------------------
+
+
+[tool.pyright]
+include = ["src"]
+exclude = ["**/migrations", "**/tests"]
+pythonVersion = "3.15"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false

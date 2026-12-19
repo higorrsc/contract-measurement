@@ -1,0 +1,1 @@
+"""Cost Center bounded context."""

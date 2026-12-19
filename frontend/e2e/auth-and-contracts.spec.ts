@@ -12,8 +12,8 @@ test.describe("Auth, RBAC & Contract Health", () => {
     await expect(page).toHaveURL(/\/contracts/);
     await expect(page.getByText("CT-2026-001")).toBeVisible();
     await expect(page.getByText("Acme Engineering Ltd")).toBeVisible();
-    await expect(page.getByText("CC-100").first()).toBeVisible();
-    await expect(page.getByText("CC-110").first()).toBeVisible();
+    await expect(page.getByText("CC-100").and(page.locator(":visible")).first()).toBeVisible();
+    await expect(page.getByText("CC-110").and(page.locator(":visible")).first()).toBeVisible();
 
     await page.goto("/admin/suppliers");
     await expect(page.getByText("Access Denied (403)")).toBeVisible();

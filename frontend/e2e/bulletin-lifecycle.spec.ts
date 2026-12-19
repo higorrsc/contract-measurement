@@ -22,11 +22,15 @@ test.describe("Bulletin Lifecycle", () => {
     await page.getByRole("option", { name: /CC-111/ }).click();
 
     await page.getByRole("button", { name: "Create Draft" }).click();
-    await expect(page.getByText(bulletinCode).first()).toBeVisible();
+    await expect(
+      page.getByText(bulletinCode).and(page.locator(":visible")).first()
+    ).toBeVisible();
 
     // Submit the created draft
-    await page.getByRole("button", { name: "Submit" }).first().click();
-    await expect(page.getByText("SUBMITTED").first()).toBeVisible();
+    await page.getByRole("button", { name: "Submit" }).and(page.locator(":visible")).first().click();
+    await expect(
+      page.getByText("SUBMITTED").and(page.locator(":visible")).first()
+    ).toBeVisible();
 
     // 2. Sign out and sign in as APPROVER
     const signOutBtn = page.getByRole("button", { name: "Sign out" });
@@ -44,12 +48,16 @@ test.describe("Bulletin Lifecycle", () => {
     await expect(page).toHaveURL(/\/contracts/);
 
     await page.goto("/approvals");
-    await expect(page.getByText(bulletinCode).first()).toBeVisible();
+    await expect(
+      page.getByText(bulletinCode).and(page.locator(":visible")).first()
+    ).toBeVisible();
 
-    await page.getByRole("button", { name: "Approve" }).first().click();
-    await expect(page.getByRole("button", { name: "Complete" }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Approve" }).and(page.locator(":visible")).first().click();
+    await expect(
+      page.getByRole("button", { name: "Complete" }).and(page.locator(":visible")).first()
+    ).toBeVisible();
 
-    await page.getByRole("button", { name: "Complete" }).first().click();
+    await page.getByRole("button", { name: "Complete" }).and(page.locator(":visible")).first().click();
     await page.getByLabel("Fiscal Invoice Number").fill(`NF-${Date.now().toString().slice(-5)}`);
     await page.getByRole("button", { name: "Confirm Complete" }).click();
 

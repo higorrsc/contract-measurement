@@ -11,7 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: "http://127.0.0.1:13000",
     trace: "on-first-retry",
   },
   projects: [
@@ -33,9 +33,9 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "cd ../backend && uv run python -m src.infrastructure.seed_e2e && uv run uvicorn src.main:app --host 127.0.0.1 --port 8000",
-      url: "http://127.0.0.1:8000/health/ready",
-      reuseExistingServer: !process.env.CI,
+        "cd ../backend && uv run python -m src.infrastructure.seed_e2e && uv run uvicorn src.main:app --host 127.0.0.1 --port 18000",
+      url: "http://127.0.0.1:18000/health/ready",
+      reuseExistingServer: false,
       env: {
         DATABASE_URL: E2E_DATABASE_URL,
         E2E_DATABASE_URL,
@@ -43,12 +43,12 @@ export default defineConfig({
       },
     },
     {
-      command: "npm run dev -- --hostname 127.0.0.1 --port 3000",
-      url: "http://127.0.0.1:3000/login",
-      reuseExistingServer: !process.env.CI,
+      command: "npm run dev -- --hostname 127.0.0.1 --port 13000",
+      url: "http://127.0.0.1:13000/login",
+      reuseExistingServer: false,
       env: {
-        NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3000",
-        BACKEND_INTERNAL_URL: "http://127.0.0.1:8000",
+        NEXT_PUBLIC_APP_URL: "http://127.0.0.1:13000",
+        BACKEND_INTERNAL_URL: "http://127.0.0.1:18000",
         SESSION_COOKIE_SECRET: "e2e_session_cookie_secret_32_bytes_long",
       },
     },

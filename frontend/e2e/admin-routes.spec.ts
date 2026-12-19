@@ -13,7 +13,9 @@ test.describe("Admin Split Routes", () => {
 
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/suppliers/);
-    await expect(page.getByText("Acme Engineering Ltd").first()).toBeVisible();
+    await expect(
+      page.getByText("Acme Engineering Ltd").and(page.locator(":visible")).first()
+    ).toBeVisible();
 
     const suffix = Date.now().toString().slice(-6);
     await page.getByLabel("Tax ID (CNPJ/CPF)").fill(`998877${suffix}01`);
@@ -21,13 +23,17 @@ test.describe("Admin Split Routes", () => {
     await page.getByRole("button", { name: "Create Supplier" }).click();
 
     await expect(
-      page.getByText(`E2E Supplier ${suffix}`).first()
+      page.getByText(`E2E Supplier ${suffix}`).and(page.locator(":visible")).first()
     ).toBeVisible();
 
     await page.goto("/admin/cost-centers");
-    await expect(page.getByText("CC-100").first()).toBeVisible();
+    await expect(
+      page.getByText("CC-100").and(page.locator(":visible")).first()
+    ).toBeVisible();
 
     await page.goto("/admin/contracts");
-    await expect(page.getByText("CT-2026-001").first()).toBeVisible();
+    await expect(
+      page.getByText("CT-2026-001").and(page.locator(":visible")).first()
+    ).toBeVisible();
   });
 });

@@ -115,28 +115,42 @@ async def seed_e2e(database_url: str) -> None:
                     legal_name="Acme Engineering Ltd",
                     is_active=True,
                 ),
-                CostCenterModel(
-                    id=cc_root_id,
-                    code="CC-100",
-                    name="Operations",
-                    parent_id=None,
-                    path=f"/{cc_root_id}",
-                    is_active=True,
-                ),
-                CostCenterModel(
-                    id=cc_child_id,
-                    code="CC-110",
-                    name="North Plant",
-                    parent_id=cc_root_id,
-                    path=f"/{cc_root_id}/{cc_child_id}",
-                    is_active=True,
-                ),
+            ]
+        )
+        await session.flush()
+
+        session.add(
+            CostCenterModel(
+                id=cc_root_id,
+                code="CC-100",
+                name="Operations",
+                parent_id=None,
+                path=f"/{cc_root_id}/",
+                is_active=True,
+            )
+        )
+        await session.flush()
+
+        session.add(
+            CostCenterModel(
+                id=cc_child_id,
+                code="CC-110",
+                name="North Plant",
+                parent_id=cc_root_id,
+                path=f"/{cc_root_id}/{cc_child_id}/",
+                is_active=True,
+            )
+        )
+        await session.flush()
+
+        session.add_all(
+            [
                 CostCenterModel(
                     id=cc_leaf_id,
                     code="CC-111",
                     name="Maintenance",
                     parent_id=cc_child_id,
-                    path=f"/{cc_root_id}/{cc_child_id}/{cc_leaf_id}",
+                    path=f"/{cc_root_id}/{cc_child_id}/{cc_leaf_id}/",
                     is_active=True,
                 ),
                 ContractModel(

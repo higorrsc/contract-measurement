@@ -97,7 +97,7 @@ export function ContractHealthCard({ health }: { health: ContractHealth }) {
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Available</dt>
-            <dd className="font-semibold tabular-nums text-emerald-700">
+            <dd className="font-semibold tabular-nums text-emerald-400">
               {formatCurrencyBRL(health.available_balance)}
             </dd>
           </div>

@@ -5,10 +5,31 @@ export type Supplier = components["schemas"]["SupplierResponse"];
 export type CostCenter = components["schemas"]["CostCenterResponse"];
 export type Contract = components["schemas"]["ContractResponse"];
 export type Bulletin = components["schemas"]["BulletinResponse"];
+export type BulletinStatus = components["schemas"]["BulletinStatus"];
+export type ContractStatus = components["schemas"]["ContractStatus"];
 export type PreviewAllocationResponse =
   components["schemas"]["PreviewAllocationResponse"];
 export type ContractHealth = components["schemas"]["ContractHealthResponse"];
 export type CostCenterRollup = components["schemas"]["CostCenterRollupResponse"];
+export type UpdateSupplierPayload =
+  components["schemas"]["UpdateSupplierRequest"];
+export type UpdateCostCenterPayload =
+  components["schemas"]["UpdateCostCenterRequest"];
+export type ReparentCostCenterPayload =
+  components["schemas"]["ReparentCostCenterRequest"];
+export type UpdateContractPayload =
+  components["schemas"]["UpdateContractRequest"];
+
+export interface AuthHandlers {
+  onUnauthorized?: () => void;
+  onForbidden?: (message: string) => void;
+}
+
+let authHandlers: AuthHandlers = {};
+
+export function setAuthHandlers(handlers: AuthHandlers): void {
+  authHandlers = handlers;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -34,7 +55,7 @@ export async function bffFetch<T>(
     credentials: "same-origin",
   });
 
-  if (!response.ok) {
+    if (!response.ok) {
     let detail = `Request failed with status ${response.status}`;
     try {
       const parsed = (await response.json()) as { detail?: string };
@@ -43,6 +64,11 @@ export async function bffFetch<T>(
       }
     } catch {
       // keep fallback message
+    }
+    if (response.status === 401) {
+      authHandlers.onUnauthorized?.();
+    } else if (response.status === 403) {
+      authHandlers.onForbidden?.(detail);
     }
     throw new ApiError(response.status, detail);
   }
@@ -67,11 +93,26 @@ export const apiClient = {
       method: "POST",
       body: JSON.stringify({ tax_id, legal_name }),
     }),
+  updateSupplier: (id: string, payload: UpdateSupplierPayload) =>
+    bffFetch<Supplier>(`/api/proxy/suppliers/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
   listCostCenters: () => bffFetch<CostCenter[]>("/api/proxy/cost-centers"),
   createCostCenter: (code: string, name: string, parent_id: string | null) =>
     bffFetch<CostCenter>("/api/proxy/cost-centers", {
       method: "POST",
       body: JSON.stringify({ code, name, parent_id }),
+    }),
+  updateCostCenter: (id: string, payload: UpdateCostCenterPayload) =>
+    bffFetch<CostCenter>(`/api/proxy/cost-centers/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  reparentCostCenter: (id: string, payload: ReparentCostCenterPayload) =>
+    bffFetch<CostCenter>(`/api/proxy/cost-centers/${id}/reparent`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
   listContracts: () => bffFetch<Contract[]>("/api/proxy/contracts"),
   createContract: (payload: {
@@ -83,6 +124,11 @@ export const apiClient = {
   }) =>
     bffFetch<Contract>("/api/proxy/contracts", {
       method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateContract: (id: string, payload: UpdateContractPayload) =>
+    bffFetch<Contract>(`/api/proxy/contracts/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(payload),
     }),
   listContractHealth: () =>

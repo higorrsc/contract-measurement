@@ -1,113 +1,147 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { ContractHealthCard } from "@/components/contracts/ContractHealthCard";
+import { CostCenterTree } from "@/components/contracts/CostCenterTree";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ApiError,
   ContractHealth,
   CostCenterRollup,
   apiClient,
 } from "@/lib/api/client";
+import {
+  buildCostCenterTree,
+  fromCostCenterRollups,
+} from "@/lib/domain/cost-center-tree";
 
 export default function ContractsPage() {
   const [contracts, setContracts] = useState<ContractHealth[]>([]);
   const [rollups, setRollups] = useState<CostCenterRollup[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     Promise.all([
       apiClient.listContractHealth(),
       apiClient.listCostCenterRollups(),
     ])
       .then(([contractRows, rollupRows]) => {
+        if (!active) return;
         setContracts(contractRows);
         setRollups(rollupRows);
       })
       .catch((err: unknown) => {
+        if (!active) return;
         setError(
           err instanceof ApiError ? err.message : "Failed to load analytics."
         );
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
       });
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const treeNodes = useMemo(
+    () => buildCostCenterTree(fromCostCenterRollups(rollups)),
+    [rollups]
+  );
 
   return (
     <AppShell>
-      <h1>Contract Health &amp; Cost-Center Rollups</h1>
-      {error && <div className="alert">{error}</div>}
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Contract Health &amp; Cost-Center Rollups
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Financial execution overview and hierarchical cost allocation.
+          </p>
+        </div>
 
-      <section className="card">
-        <h2>Contracts Ledger</h2>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Contract</th>
-              <th>Supplier</th>
-              <th>Status</th>
-              <th className="num">Total</th>
-              <th className="num">Reserved</th>
-              <th className="num">Consumed</th>
-              <th className="num">Available</th>
-              <th className="num">Consumed %</th>
-            </tr>
-          </thead>
-          <tbody>
-            {contracts.map((c) => (
-              <tr key={c.contract_id}>
-                <td>{c.contract_number}</td>
-                <td>{c.supplier_name}</td>
-                <td>
-                  <span className="badge">{c.status}</span>
-                </td>
-                <td className="num">{c.total_value}</td>
-                <td className="num">{c.reserved_balance}</td>
-                <td className="num">{c.consumed_balance}</td>
-                <td className="num">{c.available_balance}</td>
-                <td className="num">{c.consumed_percentage}%</td>
-              </tr>
-            ))}
-            {contracts.length === 0 && (
-              <tr>
-                <td colSpan={8} className="muted">
-                  No contracts found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </section>
+        {error && (
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {error}
+          </div>
+        )}
 
-      <section className="card">
-        <h2>Cost-Center Subtree Allocation Rollups</h2>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Code</th>
-              <th>Name</th>
-              <th>Active</th>
-              <th className="num">Direct Allocated</th>
-              <th className="num">Subtree Allocated</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rollups.map((r) => (
-              <tr key={r.cost_center_id}>
-                <td>{r.code}</td>
-                <td>{r.name}</td>
-                <td>{r.is_active ? "Yes" : "No"}</td>
-                <td className="num">{r.direct_allocated_amount}</td>
-                <td className="num">{r.subtree_allocated_amount}</td>
-              </tr>
-            ))}
-            {rollups.length === 0 && (
-              <tr>
-                <td colSpan={5} className="muted">
-                  No cost centers found.
-                </td>
-              </tr>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Contracts Ledger</h2>
+          {loading ? (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <Card key={item}>
+                  <CardHeader>
+                    <Skeleton className="h-5 w-32" />
+                    <Skeleton className="h-4 w-44" />
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <Skeleton className="h-2.5 w-full" />
+                    <div className="grid grid-cols-2 gap-3 pt-2">
+                      <Skeleton className="h-9 w-full" />
+                      <Skeleton className="h-9 w-full" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : contracts.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                No contracts found.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {contracts.map((contract) => (
+                <ContractHealthCard
+                  key={contract.contract_id}
+                  health={contract}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Cost-Center Subtree Allocation Rollups</CardTitle>
+            <CardDescription>
+              Direct and subtree-aggregated allocations across active cost
+              centers.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ) : (
+              <CostCenterTree nodes={treeNodes} showAmounts />
             )}
-          </tbody>
-        </table>
-      </section>
+          </CardContent>
+        </Card>
+      </div>
     </AppShell>
   );
 }
